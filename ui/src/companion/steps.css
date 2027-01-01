@@ -1,7 +1,8 @@
 /* The task is a headline with each step hanging from it, like the mark. */
 .steps { list-style: none; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.steps li { position: relative; padding: 14px 10px 0 12px; border-top: 3px solid var(--line); }
-.steps li::before { content: ""; position: absolute; left: 0; top: -3px; width: 3px; height: 30px; background: var(--line); border-radius: 0 0 2px 2px; }
+.steps li { position: relative; padding: 12px 10px 0 13px; border-top: 3px solid var(--line); }
+.steps li::before { content: ""; position: absolute; left: 0; top: -3px; width: 3px; height: 30px; background: var(--line); border-radius: 0 0 3px 3px; }
+.steps li:first-child { border-radius: 3px 0 0 0; }
 .steps span { display: block; }
 .steps .label { color: var(--ink-2); }
 .steps li, .steps li::before { transition: border-color var(--state) var(--ease), background var(--state) var(--ease); }

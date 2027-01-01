@@ -14,7 +14,7 @@ interface Props {
   width: number;
   height: number;
   strokes?: number;
-  /** Starts at the left and rests on the words below it, as the headline rests on letters. */
+  /** Rests on the words below it, as the headline rests on letters. */
   hero?: boolean;
 }
 
@@ -53,7 +53,9 @@ export function Line({ state, steps, reduced, width, height, strokes = 15, hero 
         heard[0] = Math.max(heard[0]!, level);
       }
       level *= 0.8;
-      const colour = getComputedStyle(element).getPropertyValue(inkOf[state]);
+      const style = getComputedStyle(element);
+      const colour = pen.createLinearGradient(0, 0, width, 0);
+      inkOf[state].forEach((ink, stop) => colour.addColorStop(stop, style.getPropertyValue(ink)));
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
       pen.clearRect(0, 0, width, height);
       // Reduced motion: every stroke the same coarse height.
@@ -95,7 +97,7 @@ interface Paint {
   height: number;
   strokes: number;
   hero: boolean;
-  colour: string;
+  colour: CanvasGradient;
   at: (i: number) => number;
   phase: number;
 }
@@ -109,7 +111,7 @@ function paint(pen: CanvasRenderingContext2D, s: Shape, p: Paint) {
     ? p.height * (1 - s.drop) - thick - (p.height * 0.8 - p.height * s.drop) * hang
     : p.height * (0.5 - 0.3 * hang + 0.3 * s.above);
   const half = (p.width / 2 - pad) * s.length;
-  const mid = p.hero ? pad + half + (s.bars * thick * 3) : p.width / 2;
+  const mid = p.width / 2;
   const gap = (s.gap * p.height) / 2;
   const reach = p.height * 0.62;
   pen.strokeStyle = pen.fillStyle = p.colour;

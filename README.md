@@ -2,7 +2,7 @@
 
 A voice-first desktop agent for macOS. Hold a key, say "Open Finder", "Finder kholo" or "फाइंडर खोलो", and it opens the app, checks that it opened, and tells you.
 
-**Status: milestone 1, for development only.** It can open installed apps and nothing else. It cannot see the screen. Speech runs on the Mac. The name is not cleared for public use.
+**Status: milestone 1, for development only.** It can open installed apps and write down what you dictate, and nothing else. It cannot see the screen. Speech runs on the Mac. The name is not cleared for public use.
 
 ## Run it
 
@@ -20,6 +20,9 @@ macOS asks for the microphone the first time you talk. The build is signed ad ho
 |---|---|
 | Control Option Space, held | Talk |
 | Control Option Esc | Stop everything. Also in the menu bar |
+| Control Option M | Switch between Agent and Dictation |
+
+In Dictation mode your words become text that you can edit and copy. They are never read as commands. It does not type into other apps yet.
 
 To turn all actions off, create an empty file named `actions-disabled` in `~/Library/Application Support/dev.local.voiceagent/`.
 
@@ -35,7 +38,7 @@ The app uses the gateway inside this source folder, so it does not run on anothe
 | `scripts/voice-bench.sh` | Speech providers on recorded clips. Read [its guide](evals/voice/README.md) first |
 | `cd ui && pnpm dev` | The Design Playground at localhost:1420, all simulated |
 
-After an intended visual change, run `cd ui && pnpm shots --update-snapshots=changed` and look at the pictures in `ui/tests/shots` before keeping them.
+After an intended visual change, run `cd ui && pnpm shots --update-snapshots=all` and look at the pictures in `ui/tests/shots` before keeping them.
 
 ## Find your way
 

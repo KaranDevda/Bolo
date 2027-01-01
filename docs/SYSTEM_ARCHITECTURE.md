@@ -64,14 +64,18 @@ sequenceDiagram
   Note over U,C: The stop hotkey cuts in at any point
 ```
 
+A typed request joins at "Choose the reading" and passes the same policy. In Dictation mode the turn ends with the final text: it is shown, and never reaches the intent parser.
+
 ## Session states
 
 ```mermaid
 stateDiagram-v2
   [*] --> Idle
   Idle --> Listening: talk
+  Idle --> Thinking: typed request
   Listening --> Transcribing: release
   Transcribing --> Thinking: final text
+  Transcribing --> Idle: dictated text is ready
   Thinking --> Acting: authorized
   Thinking --> NeedsApproval: ask
   Thinking --> Speaking: answer or question

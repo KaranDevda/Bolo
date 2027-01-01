@@ -14,7 +14,7 @@ One line carries the whole conversation. It is the logo, the waveform and the st
 
 ## Wordmark
 
-Lowercase `bolo` in Anek Latin ExtraBold, joined by a headline across the ascenders. Clear space equals the height of the "o". Minimum width 48 px. Ink on light, Porcelain on dark. Never outline it, tilt it or fill it with a gradient.
+Lowercase `bolo` in Geist Bold, joined by a headline across the ascenders. Clear space equals the height of the "o". Minimum width 48 px. Dark ink on light, pale ink on dark. Only the headline may carry the blue to indigo gradient. Never outline or tilt the wordmark.
 
 ## Do not use
 

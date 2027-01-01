@@ -18,12 +18,29 @@ const RETRY: Duration = Duration::from_secs(3);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SpeechCommand {
-    Listen { turn: u32 },
+    Listen {
+        turn: u32,
+    },
+    /// Like `Listen`, but for free text in one language.
+    Dictate {
+        turn: u32,
+        hindi: bool,
+    },
     Audio(Vec<i16>),
-    Finish { turn: u32 },
-    Forget { turn: u32 },
-    Say { turn: u32, text: String, hindi: bool },
-    Hush { turn: u32 },
+    Finish {
+        turn: u32,
+    },
+    Forget {
+        turn: u32,
+    },
+    Say {
+        turn: u32,
+        text: String,
+        hindi: bool,
+    },
+    Hush {
+        turn: u32,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -168,6 +185,10 @@ fn encode(command: SpeechCommand) -> Message {
             return Message::binary(bytes);
         }
         SpeechCommand::Listen { turn } => json!({"type": "stt.start", "turn": turn}),
+        SpeechCommand::Dictate { turn, hindi } => {
+            json!({"type": "stt.start", "turn": turn, "mode": "dictation",
+                   "lang": if hindi { "hi" } else { "en" }})
+        }
         SpeechCommand::Finish { turn } => json!({"type": "stt.end", "turn": turn}),
         SpeechCommand::Forget { turn } => json!({"type": "stt.cancel", "turn": turn}),
         SpeechCommand::Say { turn, text, hindi } => {

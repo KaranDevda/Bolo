@@ -31,7 +31,7 @@ const still: Shape = {
 export function shapeOf(state: SessionState, steps: readonly Step[] = []): Shape {
   switch (state) {
     case "idle":
-      return { ...still, length: 0.34 };
+      return { ...still, length: 0.5 };
     case "listening":
       return { ...still, below: 1 };
     case "transcribing":
@@ -70,14 +70,15 @@ export function loudness(rms: number) {
   return Math.min(1, Math.max(0, (20 * Math.log10(rms) + 55) / 45));
 }
 
-export const inkOf: Record<SessionState, string> = {
-  idle: "--ink",
-  listening: "--signal",
-  transcribing: "--signal",
-  thinking: "--signal",
-  acting: "--signal",
-  speaking: "--mint-ink",
-  needs_approval: "--coral-ink",
-  paused: "--ink",
-  problem: "--coral-ink",
+/** The line runs from the first colour to the second: blue for you, violet to pink for the reply. */
+export const inkOf: Record<SessionState, readonly [string, string]> = {
+  idle: ["--you-1", "--you-2"],
+  listening: ["--you-1", "--you-2"],
+  transcribing: ["--you-1", "--you-2"],
+  thinking: ["--you-2", "--it-1"],
+  acting: ["--you-1", "--you-2"],
+  speaking: ["--it-1", "--it-2"],
+  needs_approval: ["--coral-ink", "--coral-ink"],
+  paused: ["--ink", "--ink"],
+  problem: ["--coral-ink", "--coral-ink"],
 };

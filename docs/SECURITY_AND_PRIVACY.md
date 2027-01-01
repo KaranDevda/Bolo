@@ -21,6 +21,8 @@
 
 Unknown actions are Ask, or Block when they touch a blocked app. The code is [`policy/src/lib.rs`](../policy/src/lib.rs). An adapter can raise a level and never lower one.
 
+Under Apps, the user can stop any listed app from being opened. Policy enforces this, and it adds to the built-in list of blocked password managers; it cannot shorten it.
+
 ```mermaid
 flowchart TB
   A[Proposed action] --> K{Actions enabled?}
@@ -50,7 +52,8 @@ Bound to a SHA-256 of the whole action, so changing a recipient, amount or word 
 - The microphone stream exists only while the talk key is held.
 - Audio stays on the Mac in M1 and is never written to disk.
 - Voice benchmark clips are the one exception. They are recorded by a separate tool, with signed consent, and the runner refuses them after their deletion date. See [`evals/voice`](../evals/voice/README.md).
-- Transcripts live in memory for the session.
+- Transcripts and dictated text live in memory for the session. History shows the last 30 turns.
+- The clipboard is written only when the user presses Copy. It is never read.
 - Logs hold timings, states, error codes. Never words, app lists, file names or audio.
 - Provider keys will go in Keychain. None exist yet.
 - Cloud audio waits for a written decision per provider; see the data column in [VOICE_ARCHITECTURE.md](VOICE_ARCHITECTURE.md).

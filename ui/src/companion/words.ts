@@ -26,12 +26,15 @@ const trouble: Record<ProblemCode, string> = {
 };
 
 export const activeStep = (v: View) => v.task?.steps.find((s) => s.status === "active")?.label;
+export const dictating = (v: View) => v.settings.mode === "dictation";
+/** Every step was seen to work. */
+export const verified = (v: View) => !!v.task?.steps.length && v.task.steps.every((s) => s.status === "done");
 
 /** The one line of text beside the headline. */
 export function caption(v: View, talkKey: string): string {
   switch (v.state) {
     case "listening":
-      return v.transcript ?? "Go ahead";
+      return v.transcript ?? (dictating(v) ? "Say what to write" : "Go ahead");
     case "transcribing":
     case "thinking":
       return v.transcript ?? word[v.state];
@@ -55,6 +58,7 @@ export function caption(v: View, talkKey: string): string {
 /** The word above the caption. Before speech is ready, "Ready" would be untrue. */
 export function heading(v: View): string {
   if (v.state === "problem" && v.problem) return trouble[v.problem.code];
+  if (v.state === "listening" && dictating(v)) return "Taking dictation";
   if (v.state !== "idle") return word[v.state];
   return { starting: "Starting", ready: word.idle, lost: "Not connected" }[v.speech.phase];
 }

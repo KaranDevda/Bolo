@@ -108,6 +108,11 @@ pub enum CoreEvent {
         turn: u32,
         text: String,
     },
+    /// Words taken down in Dictation mode, ready to copy.
+    Dictation {
+        turn: u32,
+        text: String,
+    },
     /// A short remark that is not a failure.
     Notice {
         text: String,
@@ -133,6 +138,7 @@ pub struct Snapshot {
     pub transcript: Option<String>,
     pub task: Option<Task>,
     pub reply: Option<String>,
+    pub dictation: Option<String>,
     pub problem: Option<Problem>,
     pub timings: Vec<TurnTiming>,
     pub settings: Settings,
@@ -147,6 +153,7 @@ impl Snapshot {
             transcript: None,
             task: None,
             reply: None,
+            dictation: None,
             problem: None,
             timings: Vec::new(),
             settings,
@@ -157,7 +164,8 @@ impl Snapshot {
         match event.clone() {
             CoreEvent::State { state, turn } => {
                 if turn != self.turn {
-                    (self.transcript, self.task, self.reply) = (None, None, None);
+                    (self.transcript, self.task) = (None, None);
+                    (self.reply, self.dictation) = (None, None);
                 }
                 if state != SessionState::Problem {
                     self.problem = None;
@@ -168,6 +176,7 @@ impl Snapshot {
             CoreEvent::Transcript { text, .. } => self.transcript = Some(text),
             CoreEvent::Task { task } => self.task = Some(task),
             CoreEvent::Reply { text, .. } => self.reply = Some(text),
+            CoreEvent::Dictation { text, .. } => self.dictation = Some(text),
             CoreEvent::Problem { problem } => self.problem = Some(problem),
             CoreEvent::Timing { timing } => {
                 self.timings.push(timing);

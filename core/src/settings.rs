@@ -35,6 +35,27 @@ pub enum ReplyLanguage {
     Hinglish,
 }
 
+/// What holding the talk key does.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum Mode {
+    /// Words are a request.
+    #[default]
+    Agent,
+    /// Words are text to write down. They are never treated as a request.
+    Dictation,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum DictationLanguage {
+    #[default]
+    English,
+    Hindi,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(default)]
 #[ts(export)]
@@ -42,6 +63,14 @@ pub struct Settings {
     pub theme: Theme,
     pub motion: Motion,
     pub reply_language: ReplyLanguage,
+    pub mode: Mode,
+    pub dictation_language: DictationLanguage,
+    /// Replies are written but not spoken.
+    pub mute_replies: bool,
+    /// Bundle IDs the user has told it to leave alone.
+    pub blocked_apps: Vec<String>,
+    /// The first-run steps are finished or were skipped.
+    pub welcomed: bool,
     /// Device IDs. `None` follows the system default.
     pub input_device: Option<String>,
     pub output_device: Option<String>,

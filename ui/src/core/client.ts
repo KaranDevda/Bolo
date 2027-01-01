@@ -8,8 +8,17 @@ import { apply, fromSnapshot, initial, type View } from "./store.ts";
 export interface Shell {
   talkKey: string;
   stopKey: string;
+  modeKey: string;
   unavailableKeys: string[];
   version: string;
+}
+
+/** One app from adapters/apps.json, as found on this Mac. */
+export interface AppInfo {
+  bundleId: string;
+  installed: boolean;
+  running: boolean;
+  icon: string | null;
 }
 
 /** What the interface can ask of the core. */
@@ -18,11 +27,18 @@ export interface Actions {
   release(): void;
   stop(): void;
   dismiss(): void;
+  /** A typed request, treated like a spoken one. */
+  ask(text: string): void;
+  sampleVoice(): void;
+  copyText(text: string): Promise<void>;
+  apps(): Promise<AppInfo[]>;
   changeSettings(s: Settings): void;
   devices(): Promise<AudioDevices>;
   openMicrophoneSettings(): void;
   showMain(): void;
   resizeCompanion(width: number, height: number): void;
+  /** Reports whether the companion is hanging from the menu bar. */
+  watchDocked(fn: (docked: boolean) => void): () => void;
 }
 
 /** Holds the latest view. Levels bypass it, because they change sixty times a second. */
@@ -72,11 +88,19 @@ export async function connect(): Promise<Client> {
       release: () => send("release"),
       stop: () => send("stop"),
       dismiss: () => send("dismiss"),
+      ask: (text) => send("ask", { text }),
+      sampleVoice: () => send("sample_voice"),
+      copyText: (text) => invoke<void>("copy_text", { text }),
+      apps: () => invoke<AppInfo[]>("apps"),
       changeSettings: (settings) => send("change_settings", { settings }),
       devices: () => invoke<AudioDevices>("audio_devices"),
       openMicrophoneSettings: () => send("open_microphone_settings"),
       showMain: () => send("show_main"),
       resizeCompanion: (width, height) => send("resize_companion", { width, height }),
+      watchDocked: (fn) => {
+        const off = listen<boolean>("companion-docked", ({ payload }) => fn(payload));
+        return () => void off.then((stop) => stop());
+      },
     },
     await invoke<Shell>("shell"),
     false,

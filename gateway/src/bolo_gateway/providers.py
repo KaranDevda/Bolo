@@ -43,6 +43,10 @@ class SpeechToText(Protocol):
         """Best readings of the whole utterance. Empty when nobody spoke."""
         ...
 
+    async def dictate(self, pcm16: bytes, lang: Lang) -> str:
+        """Free text rather than a command, whole or so far. Empty when nobody spoke."""
+        ...
+
 
 class TextToSpeech(Protocol):
     info: ProviderInfo

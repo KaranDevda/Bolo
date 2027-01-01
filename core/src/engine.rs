@@ -8,12 +8,13 @@ use crate::audio::{AudioEvent, AudioSink, Microphone, Speaker};
 use crate::contract::{
     CoreEvent, LevelSource, Problem, ProblemCode, Snapshot, SpeechStatus, Step, StepStatus, Task,
 };
+use crate::dictation::tidy;
 use crate::executor::{self, Outcome};
 use crate::gateway::{SpeechCommand, SpeechEvent};
 use crate::intent::{Intent, Language, Reading, interpret};
 use crate::latency::{Mark, Stopwatch};
 use crate::reply::{Say, choose, line};
-use crate::settings::Settings;
+use crate::settings::{DictationLanguage, Mode, Settings};
 use crate::state::SessionState;
 use crate::stop::{Epoch, StopController};
 use bolo_platform::Platform;
@@ -32,6 +33,8 @@ const MAX_SPEAK: Duration = Duration::from_secs(60);
 const MAX_WAIT_FOR_QUIET: Duration = Duration::from_secs(1);
 /// "Did you mean Notes?" can be answered for this long.
 const QUESTION_LIFETIME: Duration = Duration::from_secs(60);
+/// Typed requests are short commands, not documents.
+const MAX_TYPED: usize = 300;
 const LEVEL_EVERY: Duration = Duration::from_millis(15);
 
 const KILL_FILE: &str = "actions-disabled";
@@ -44,6 +47,8 @@ enum Command {
     Stop { at: Instant },
     Dismiss,
     Settings(Settings),
+    Ask { text: String, at: Instant },
+    SampleVoice { at: Instant },
 }
 
 /// What the hotkeys and the interface hold.
@@ -75,6 +80,21 @@ impl Handle {
 
     pub fn dismiss(&self) {
         let _ = self.commands.send(Command::Dismiss);
+    }
+
+    /// A typed request. It takes the same path as a spoken one, through the same policy.
+    pub fn ask(&self, text: &str) {
+        let at = Instant::now();
+        self.stop.halt();
+        let text = text.trim().chars().take(MAX_TYPED).collect();
+        let _ = self.commands.send(Command::Ask { text, at });
+    }
+
+    /// Says one fixed line, so the user can check the voice and the speaker.
+    pub fn sample_voice(&self) {
+        let at = Instant::now();
+        self.stop.halt();
+        let _ = self.commands.send(Command::SampleVoice { at });
     }
 
     pub fn change_settings(&self, settings: Settings) {
@@ -113,6 +133,8 @@ pub fn start(parts: Parts) -> Handle {
         speech: parts.speech_events,
         internal: internal_rx,
     };
+    let mut policy = PolicyEngine::new();
+    policy.set_blocked_apps(settings.blocked_apps.iter().map(String::as_str));
     let engine = Engine {
         turn: Turn::new(0, parts.stop.halt(), Instant::now()),
         platform: parts.platform,
@@ -125,7 +147,7 @@ pub fn start(parts: Parts) -> Handle {
         snapshot,
         audio,
         internal,
-        policy: PolicyEngine::new(),
+        policy,
         catalog: Catalog::new(Vec::new()),
         settings,
         state: SessionState::Idle,
@@ -158,6 +180,8 @@ struct Turn {
     epoch: Epoch,
     watch: Stopwatch,
     language: Language,
+    /// Set when the words are to be written down, and never acted on.
+    dictating: bool,
     target: Option<AppRef>,
     task: Option<Task>,
     deadline: Option<Deadline>,
@@ -173,6 +197,7 @@ impl Turn {
             epoch,
             watch: Stopwatch::start(at),
             language: Language::English,
+            dictating: false,
             target: None,
             task: None,
             deadline: None,
@@ -256,12 +281,20 @@ impl Engine {
             Command::Release { at } if self.state == SessionState::Listening => self.release(at),
             Command::Release { .. } => {}
             Command::Stop { at } => self.stop_everything(at),
+            Command::Ask { text, at } => self.typed(text, at),
+            Command::SampleVoice { at } => {
+                self.begin(at);
+                self.go(SessionState::Idle);
+                self.go(SessionState::Thinking);
+                self.say(&Say::Sample);
+            }
             Command::Dismiss if self.state == SessionState::Problem => self.go(SessionState::Idle),
             Command::Dismiss => {}
             Command::Settings(settings) => {
                 if settings.save(&self.data_dir.join(SETTINGS_FILE)).is_err() {
                     self.notice("Settings could not be saved, so they will reset when you quit.");
                 }
+                self.policy.set_blocked_apps(settings.blocked_apps.iter().map(String::as_str));
                 self.settings = settings.clone();
                 self.emit(CoreEvent::Settings { settings });
             }
@@ -339,7 +372,11 @@ impl Engine {
             }
             SpeechEvent::Final { turn, readings } => {
                 if turn == self.turn.id && self.state == Transcribing {
-                    self.understand(&readings);
+                    if self.turn.dictating {
+                        self.take_down(&readings);
+                    } else {
+                        self.understand(&readings);
+                    }
                 }
             }
             SpeechEvent::VoiceBegin { turn, rate } => {
@@ -410,21 +447,59 @@ impl Engine {
             self.turn.epoch = self.stop.halt();
             return;
         }
-        self.cut_short(at);
-        // Skips zero, which means "nobody" to the output gate.
-        let id = self.turn.id.checked_add(1).unwrap_or(1);
-        self.turn = Turn::new(id, self.stop.halt(), at);
+        let id = self.begin(at);
         match self.status {
             SpeechStatus::Ready { .. } => {}
             SpeechStatus::Starting => return self.problem(ProblemCode::SpeechStarting),
             SpeechStatus::Lost { .. } => return self.problem(ProblemCode::SpeechLost),
         }
-        let _ = self.speech.send(SpeechCommand::Listen { turn: id });
+        self.turn.dictating = self.settings.mode == Mode::Dictation;
+        let _ = self.speech.send(if self.turn.dictating {
+            let hindi = self.settings.dictation_language == DictationLanguage::Hindi;
+            SpeechCommand::Dictate { turn: id, hindi }
+        } else {
+            SpeechCommand::Listen { turn: id }
+        });
         let device = self.settings.input_device.as_deref();
         self.microphone.open(id, device, self.audio.clone());
         self.turn.deadline = Some(Deadline::now() + MAX_LISTEN);
         self.go(SessionState::Listening);
         self.refresh_apps();
+    }
+
+    /// Ends whatever was going on and starts a new turn.
+    fn begin(&mut self, at: Instant) -> u32 {
+        self.cut_short(at);
+        // Skips zero, which means "nobody" to the output gate.
+        let id = self.turn.id.checked_add(1).unwrap_or(1);
+        self.turn = Turn::new(id, self.stop.halt(), at);
+        id
+    }
+
+    fn typed(&mut self, text: String, at: Instant) {
+        self.begin(at);
+        self.go(SessionState::Idle);
+        if !text.is_empty() {
+            let hindi = text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c));
+            self.understand(&[Reading { hindi, text }]);
+        }
+    }
+
+    /// Dictation ends here. Nothing in the words can reach the command grammar.
+    fn take_down(&mut self, readings: &[Reading]) {
+        self.turn.watch.mark(Mark::FinalText, Instant::now());
+        self.question = None;
+        let text = readings.first().map(|r| tidy(&r.text)).unwrap_or_default();
+        if text.is_empty() {
+            self.finish_turn();
+            self.go(SessionState::Idle);
+            return self.notice("I didn't hear any words.");
+        }
+        let turn = self.turn.id;
+        self.emit(CoreEvent::Transcript { turn, text: text.clone(), settled: true });
+        self.emit(CoreEvent::Dictation { turn, text });
+        self.finish_turn();
+        self.go(SessionState::Idle);
     }
 
     fn release(&mut self, at: Instant) {
@@ -580,7 +655,8 @@ impl Engine {
         let line = line(say, choose(self.settings.reply_language, self.turn.language));
         let turn = self.turn.id;
         self.emit(CoreEvent::Reply { turn, text: line.shown });
-        if !matches!(self.status, SpeechStatus::Ready { .. }) {
+        let muted = self.settings.mute_replies && *say != Say::Sample;
+        if muted || !matches!(self.status, SpeechStatus::Ready { .. }) {
             self.finish_turn();
             return self.go(SessionState::Idle);
         }

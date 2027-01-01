@@ -88,6 +88,11 @@ impl PolicyEngine {
         self.user_blocked_apps.insert(bundle_id.to_lowercase());
     }
 
+    /// Replaces the user's own list. The built-in list cannot be shortened.
+    pub fn set_blocked_apps<'a>(&mut self, bundle_ids: impl IntoIterator<Item = &'a str>) {
+        self.user_blocked_apps = bundle_ids.into_iter().map(str::to_lowercase).collect();
+    }
+
     /// Decides on one proposed action. An adapter may pass a stricter `minimum` level; a laxer one
     /// has no effect.
     pub fn decide(&mut self, action: Action, minimum: Level, now: Instant) -> Decision {

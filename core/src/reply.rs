@@ -18,6 +18,8 @@ pub enum Say {
     BlockedApp(String),
     ActionsOff,
     NeedsApproval,
+    /// So the user can hear the voice.
+    Sample,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,6 +66,7 @@ fn english(say: &Say) -> String {
         Say::BlockedApp(a) => format!("{a} is blocked, so I left it alone."),
         Say::ActionsOff => "Actions are turned off, so I didn't do anything.".into(),
         Say::NeedsApproval => "That needs approval, and I can't ask for it yet.".into(),
+        Say::Sample => "This is how I sound.".into(),
     }
 }
 
@@ -81,6 +84,7 @@ fn hinglish(say: &Say) -> String {
         Say::BlockedApp(a) => format!("{a} blocked hai, isliye nahi khola."),
         Say::ActionsOff => "Actions band hain, isliye kuch nahi kiya.".into(),
         Say::NeedsApproval => "Iske liye approval chahiye, jo main abhi nahi maang sakta.".into(),
+        Say::Sample => "Meri awaaz aisi hai.".into(),
     }
 }
 
@@ -98,5 +102,6 @@ fn hindi(say: &Say) -> String {
         Say::BlockedApp(a) => format!("{a} ब्लॉक है, इसलिए नहीं खोला।"),
         Say::ActionsOff => "एक्शन बंद हैं, इसलिए कुछ नहीं किया।".into(),
         Say::NeedsApproval => "इसके लिए मंज़ूरी चाहिए, जो मैं अभी नहीं माँग सकता।".into(),
+        Say::Sample => "मेरी आवाज़ ऐसी है।".into(),
     }
 }

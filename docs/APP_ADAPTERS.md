@@ -1,6 +1,6 @@
 # App adapters
 
-**Status:** only the app catalogue exists (`adapters/system_apps`). The five adapters below are M4 and M5. The core never names an app; everything specific lives in the adapter's folder.
+**Status:** only the app catalogue exists (`adapters/system_apps`), with the list shown under Apps (`adapters/apps.json`). The five adapters below are M4 and M5. The core never names an app; everything specific lives in the adapter's folder.
 
 ## Contract
 

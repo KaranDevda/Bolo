@@ -3,11 +3,12 @@ import { TalkButton } from "../companion/TalkButton.tsx";
 import type { AudioDevice } from "../core/generated/AudioDevice";
 import type { AudioDevices } from "../core/generated/AudioDevices";
 import type { ProviderInfo } from "../core/generated/ProviderInfo";
-import type { ReplyLanguage } from "../core/generated/ReplyLanguage";
 import { useClient, useView } from "../core/react.tsx";
+import { busy } from "../core/store.ts";
+import { Icon } from "../design/Icon.tsx";
 import { Line } from "../line/Line.tsx";
-import { Choice } from "./Choice.tsx";
 import { stages, summarise } from "./latency.ts";
+import { Switch } from "./Switch.tsx";
 
 const ms = (v: number | null) => (v === null ? "–" : `${Math.round(v)} ms`);
 const describe = (p: ProviderInfo) => `${p.provider}, ${p.model}. ${p.local ? "Runs on this Mac" : "Sends audio to the provider"}.`;
@@ -22,34 +23,38 @@ export function Voice({ reduced }: { reduced: boolean }) {
 
   return (
     <>
-      <h1>Voice</h1>
-      <section>
-        <h2>Devices</h2>
-        <div className="fields">
-          <Device label="Microphone" list={devices?.inputs} value={settings.input_device}
-            onChange={(input_device) => change({ input_device })} />
-          <Device label="Speaker" list={devices?.outputs} value={settings.output_device}
-            onChange={(output_device) => change({ output_device })} />
-          <button type="button" onClick={look}>Look again</button>
+      <header>
+        <h1>Voice Studio</h1>
+        <p className="quiet">What it hears with, what it speaks with, and how quick it is.</p>
+      </header>
+      <section className="sheet">
+        <div className="heading">
+          <h2>Microphone</h2>
+          <button type="button" className="plain" onClick={look}>Look for devices again</button>
         </div>
+        <Device label="Microphone" list={devices?.inputs} value={settings.input_device}
+          onChange={(input_device) => change({ input_device })} />
         <div className="meter">
-          <Line state={state === "listening" ? "listening" : "idle"} reduced={reduced} width={300} height={64} strokes={21} />
+          <Line state={state === "listening" ? "listening" : "idle"} reduced={reduced} width={280} height={64} strokes={21} />
           <TalkButton label="Hold to test the microphone" />
         </div>
         <p className="quiet">The line moves only with sound from the microphone. A test is a normal turn, so what you say is acted on.</p>
       </section>
 
-      <section>
-        <h2>Replies</h2>
-        <Choice<ReplyLanguage>
-          legend="Answer in"
-          value={settings.reply_language}
-          options={[["match", "The language I used"], ["english", "English"], ["hindi", "हिन्दी"], ["hinglish", "Hinglish"]]}
-          onChange={(reply_language) => change({ reply_language })}
-        />
+      <section className="sheet">
+        <h2>Speaker</h2>
+        <Device label="Speaker" list={devices?.outputs} value={settings.output_device}
+          onChange={(output_device) => change({ output_device })} />
+        <Switch label="Speak replies out loud" on={!settings.mute_replies} onChange={(on) => change({ mute_replies: !on })} />
+        <div className="row">
+          <button type="button" disabled={speech.phase !== "ready" || busy(state)} onClick={actions.sampleVoice}>
+            <Icon name="sound" />Hear the voice
+          </button>
+          {state === "speaking" && <p role="status" className="quiet">Speaking now</p>}
+        </div>
       </section>
 
-      <section>
+      <section className="sheet">
         <h2>Speech engine</h2>
         {speech.phase === "ready" ? (
           <dl className="facts">
@@ -59,9 +64,10 @@ export function Voice({ reduced }: { reduced: boolean }) {
         ) : (
           <p>{speech.phase === "starting" ? "Still starting. The first launch can take a minute." : speech.detail}</p>
         )}
+        <p className="quiet">These are the only ones built in. Others join after they are compared on real recordings.</p>
       </section>
 
-      <section>
+      <section className="sheet">
         <h2>How fast it is</h2>
         <div className="scroll">
           <table>

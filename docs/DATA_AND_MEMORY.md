@@ -6,7 +6,7 @@
 | Latency log | Stage timings, state names, error codes, provider names | Local file, no content | M1 |
 | Task log | Actions, approvals, results, timing | 30 days, encrypted | M4 |
 | Long-term | Approved preferences, folders, terms, task summaries | Until the user edits or deletes | M5 |
-| Settings | Theme, motion, language, device | Until changed | M1 |
+| Settings | Theme, motion, mode, languages, devices, muted replies, apps turned off | Until changed | M1 |
 
 Never stored: passwords, one-time codes, message bodies, raw audio, screenshots, anything from a blocked app.
 

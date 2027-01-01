@@ -10,6 +10,9 @@ export interface Turn {
   transcript: string | null;
   task: Task | null;
   reply: string | null;
+  dictation: string | null;
+  /** When it was first recorded, in milliseconds. */
+  at: number;
 }
 
 export interface View extends Snapshot {
@@ -25,6 +28,11 @@ const defaults: Settings = {
   theme: "light",
   motion: "system",
   reply_language: "match",
+  mode: "agent",
+  dictation_language: "english",
+  mute_replies: false,
+  blocked_apps: [],
+  welcomed: false,
   input_device: null,
   output_device: null,
 };
@@ -36,6 +44,7 @@ export const initial: View = {
   transcript: null,
   task: null,
   reply: null,
+  dictation: null,
   problem: null,
   timings: [],
   settings: defaults,
@@ -49,6 +58,8 @@ const current = (v: View): Turn => ({
   transcript: v.transcript,
   task: v.task,
   reply: v.reply,
+  dictation: v.dictation,
+  at: v.history.find((t) => t.turn === v.turn)?.at ?? Date.now(),
 });
 
 /** Rewrites the current turn's entry. Turns in which nothing was heard leave no entry. */
@@ -70,7 +81,7 @@ export function apply(v: View, e: CoreEvent): View {
         state: e.state,
         turn: e.turn,
         problem: e.state === "problem" ? v.problem : null,
-        ...(fresh && { transcript: null, task: null, reply: null, settled: false }),
+        ...(fresh && { transcript: null, task: null, reply: null, dictation: null, settled: false }),
         notice: e.state === "listening" ? null : v.notice,
       };
     }
@@ -84,6 +95,8 @@ export function apply(v: View, e: CoreEvent): View {
       return record({ ...v, task: e.task });
     case "reply":
       return record({ ...v, reply: e.text });
+    case "dictation":
+      return record({ ...v, dictation: e.text });
     case "notice":
       return { ...v, notice: e.text };
     case "problem":

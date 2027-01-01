@@ -4,12 +4,15 @@
 
 mod companion;
 
+use base64::{Engine, prelude::BASE64_STANDARD as BASE64};
 use bolo_core::audio::{AudioDevices, SystemMic, SystemSpeaker, devices};
 use bolo_core::contract::Snapshot;
 use bolo_core::engine::{Handle, Parts, start};
 use bolo_core::gateway::{GatewayConfig, launch};
-use bolo_core::settings::Settings;
+use bolo_core::settings::{Mode, Settings};
 use bolo_core::stop::StopController;
+use bolo_platform::{AppStatus, Native, Platform};
+use bolo_policy::AppRef;
 use serde::{Deserialize, Serialize};
 use std::error::Error;
 use std::sync::Arc;
@@ -24,6 +27,28 @@ const TALK: (Modifiers, Code, &str) =
 const STOP: (Modifiers, Code, &str) =
     (Modifiers::CONTROL.union(Modifiers::ALT), Code::Escape, "Control Option Esc");
 
+const MODE: (Modifiers, Code, &str) =
+    (Modifiers::CONTROL.union(Modifiers::ALT), Code::KeyM, "Control Option M");
+
+/// An app the product means to work with, from `adapters/apps.json`.
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Listed {
+    bundle_id: String,
+    name: String,
+}
+
+/// What is true of it on this Mac right now.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AppInfo {
+    bundle_id: String,
+    installed: bool,
+    running: bool,
+    /// A `data:` address.
+    icon: Option<String>,
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Brand {
@@ -36,6 +61,7 @@ struct Brand {
 struct Shell {
     talk_key: &'static str,
     stop_key: &'static str,
+    mode_key: &'static str,
     /// Keys another app has already taken.
     unavailable_keys: Vec<&'static str>,
     version: String,
@@ -60,6 +86,43 @@ fn stop(core: State<Handle>) {
 #[tauri::command]
 fn dismiss(core: State<Handle>) {
     core.dismiss();
+}
+#[tauri::command]
+fn ask(core: State<Handle>, text: &str) {
+    core.ask(text);
+}
+#[tauri::command]
+fn sample_voice(core: State<Handle>) {
+    core.sample_voice();
+}
+/// Runs only from a Copy button.
+#[tauri::command(async)]
+fn copy_text(text: &str) -> Result<(), String> {
+    bolo_platform::copy_text(text).map_err(|e| e.to_string())
+}
+#[tauri::command(async)]
+fn apps() -> Vec<AppInfo> {
+    let listed: Vec<Listed> = serde_json::from_str(include_str!("../../../adapters/apps.json"))
+        .expect("apps.json is valid");
+    let installed = Native.installed_apps();
+    std::thread::scope(|threads| {
+        let found: Vec<_> = listed
+            .into_iter()
+            .map(|app| {
+                let installed = installed.iter().any(|i| i.bundle_id == app.bundle_id);
+                threads.spawn(move || {
+                    let id = app.bundle_id.clone();
+                    let app = AppRef { bundle_id: app.bundle_id, name: app.name };
+                    let running = Native.app_status(&app).is_ok_and(|s| s != AppStatus::NotRunning);
+                    let icon = installed.then(|| bolo_platform::app_icon_png(&id)).flatten();
+                    let icon =
+                        icon.map(|png| format!("data:image/png;base64,{}", BASE64.encode(png)));
+                    AppInfo { bundle_id: id, installed, running, icon }
+                })
+            })
+            .collect();
+        found.into_iter().filter_map(|t| t.join().ok()).collect()
+    })
 }
 #[tauri::command]
 fn change_settings(core: State<Handle>, settings: Settings) {
@@ -87,6 +150,15 @@ fn open_microphone_settings() -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+fn switch_mode(core: &Handle) {
+    let mut settings = core.snapshot().settings;
+    settings.mode = match settings.mode {
+        Mode::Agent => Mode::Dictation,
+        Mode::Dictation => Mode::Agent,
+    };
+    core.change_settings(settings);
+}
+
 fn reveal_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
@@ -108,6 +180,10 @@ fn main() {
             stop,
             dismiss,
             change_settings,
+            ask,
+            sample_voice,
+            copy_text,
+            apps,
             audio_devices,
             shell,
             show_main,
@@ -135,6 +211,7 @@ fn setup(app: &mut tauri::App, name: &str) -> Result<(), Box<dyn Error>> {
     for (key, pressed, released) in [
         (TALK, Handle::talk as fn(&Handle), Some(Handle::release as fn(&Handle))),
         (STOP, Handle::stop, None),
+        (MODE, switch_mode, None),
     ] {
         let (core, (modifiers, code, label)) = (core.clone(), key);
         let registered = app.global_shortcut().on_shortcut(
@@ -152,13 +229,14 @@ fn setup(app: &mut tauri::App, name: &str) -> Result<(), Box<dyn Error>> {
     app.manage(Shell {
         talk_key: TALK.2,
         stop_key: STOP.2,
+        mode_key: MODE.2,
         unavailable_keys,
         version: app.package_info().version.to_string(),
     });
 
     let main = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title(name)
-        .inner_size(1000.0, 700.0)
+        .inner_size(1080.0, 760.0)
         .min_inner_size(640.0, 480.0)
         .build()?;
     let window = main.clone();
@@ -181,7 +259,7 @@ fn start_core(app: &AppHandle) -> Result<Handle, Box<dyn Error>> {
     Ok(tauri::async_runtime::block_on(async move {
         let (events, speech_events) = tokio::sync::mpsc::unbounded_channel();
         start(Parts {
-            platform: Arc::new(bolo_platform::Native),
+            platform: Arc::new(Native),
             microphone: Box::<SystemMic>::default(),
             speaker: Box::new(SystemSpeaker::new(stop.gate.clone())),
             stop,

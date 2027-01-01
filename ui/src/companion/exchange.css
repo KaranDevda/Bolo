@@ -1,0 +1,4 @@
+.timeline { list-style: none; padding: 0; display: grid; gap: 16px; }
+.exchange { display: grid; gap: 8px; list-style: none; }
+.you { justify-self: end; max-width: 85%; padding: 8px 14px; border-radius: 16px 16px 4px 16px; background: var(--sky-2); }
+.it { justify-self: start; max-width: 85%; padding: 8px 14px; border-radius: 16px 16px 16px 4px; background: var(--lilac); }

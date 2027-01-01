@@ -5,7 +5,7 @@ use bolo_policy::AppRef;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]
-pub use macos::MacOs as Native;
+pub use macos::{MacOs as Native, app_icon_png, copy_text};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppStatus {
@@ -18,6 +18,8 @@ pub enum AppStatus {
 pub enum PlatformError {
     #[error("the system would not open this app")]
     OpenFailed,
+    #[error("the clipboard would not take the text")]
+    CopyFailed,
     #[error("not a valid app identifier")]
     BadIdentifier,
     #[error("could not run a system tool: {0}")]

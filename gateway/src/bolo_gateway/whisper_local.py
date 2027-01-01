@@ -22,6 +22,7 @@ MIN_AUDIO_CTX = 768
 MAX_AUDIO_CTX = 1500
 # Without a cap a confused decoder can loop for seconds.
 MAX_TOKENS = 48
+MAX_DICTATION_TOKENS = 200
 # Loudest 100 ms below this counts as silence. Whisper invents words when given silence.
 SILENCE_RMS = 0.004
 
@@ -67,29 +68,34 @@ class WhisperLocal:
         # One decode at a time: the model is not safe to share between threads.
         self._worker = ThreadPoolExecutor(1, thread_name_prefix="whisper")
 
-    def _decode(self, samples: Samples, lang: Lang) -> str:
+    def _decode(self, samples: Samples, lang: Lang, free: bool = False) -> str:
         shortest = int(SAMPLE_RATE * 1.1)
         if len(samples) < shortest:
             samples = np.pad(samples, (0, shortest - len(samples)))
         segments = self._model.transcribe(
             samples,
             language=lang,
-            initial_prompt=PROMPTS[lang],
+            # Sample commands help with commands, and would pull free text towards them.
+            initial_prompt="" if free else PROMPTS[lang],
             audio_ctx=audio_ctx(samples),
-            single_segment=True,
+            single_segment=not free,
             no_context=True,
-            max_tokens=MAX_TOKENS,
+            max_tokens=MAX_DICTATION_TOKENS if free else MAX_TOKENS,
             temperature_inc=0.0,
         )
         return " ".join(s.text for s in segments).strip()
 
-    async def _run(self, samples: Samples, lang: Lang) -> str:
+    async def _run(self, samples: Samples, lang: Lang, free: bool = False) -> str:
         loop = asyncio.get_running_loop()
-        return await loop.run_in_executor(self._worker, self._decode, samples, lang)
+        return await loop.run_in_executor(self._worker, self._decode, samples, lang, free)
 
     async def partial(self, pcm16: bytes, lang: Lang) -> str:
         samples = to_samples(pcm16)
         return await self._run(samples, lang) if has_speech(samples) else ""
+
+    async def dictate(self, pcm16: bytes, lang: Lang) -> str:
+        samples = to_samples(pcm16)
+        return await self._run(samples, lang, free=True) if has_speech(samples) else ""
 
     async def final(self, pcm16: bytes) -> list[Reading]:
         samples = to_samples(pcm16)

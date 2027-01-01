@@ -22,13 +22,15 @@ function ratio(a: string, b: string) {
 
 const text = [
   ["ink", "canvas"], ["ink", "surface"], ["ink", "line"], ["ink", "coral-soft"],
-  ["ink-2", "canvas"], ["ink-2", "surface"],
+  ["ink-2", "canvas"], ["ink-2", "surface"], ["ink-2", "tint"], ["ink-2", "line"],
+  ["ink", "sky-1"], ["ink-2", "sky-1"], ["ink-2", "sky-2"], ["ink-2", "blush"], ["ink", "lilac"],
+  ["lilac-ink", "lilac"], ["on-signal", "signal-hi"],
   ["signal", "canvas"], ["signal", "surface"], ["on-signal", "signal"],
   ["mint-ink", "mint"], ["mint-ink", "surface"], ["mint-ink", "canvas"],
   ["coral-ink", "coral-soft"], ["coral-ink", "surface"], ["coral-ink", "canvas"],
 ] as const;
-/** Borders that are the only sign of a control. */
-const shapes = [["edge", "canvas"], ["edge", "surface"]] as const;
+/** Borders that are the only sign of a control, and the strokes of the line. */
+const shapes = [["edge", "canvas"], ["edge", "surface"], ["you-1", "tint"], ["you-2", "tint"], ["it-1", "tint"], ["it-2", "tint"]] as const;
 
 for (const [name, theme] of Object.entries(themes)) {
   test.each(text)(`${name}: %s on %s is readable`, (a, b) => {

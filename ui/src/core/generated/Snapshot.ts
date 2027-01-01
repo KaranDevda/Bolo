@@ -9,4 +9,4 @@ import type { TurnTiming } from "./TurnTiming";
 /**
  * Everything a window needs when it opens part-way through a session.
  */
-export type Snapshot = { state: SessionState, turn: number, speech: SpeechStatus, transcript: string | null, task: Task | null, reply: string | null, problem: Problem | null, timings: Array<TurnTiming>, settings: Settings, };
+export type Snapshot = { state: SessionState, turn: number, speech: SpeechStatus, transcript: string | null, task: Task | null, reply: string | null, dictation: string | null, problem: Problem | null, timings: Array<TurnTiming>, settings: Settings, };

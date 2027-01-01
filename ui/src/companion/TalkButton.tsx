@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef } from "react";
 import { useClient, useView } from "../core/react.tsx";
+import { Icon } from "../design/Icon.tsx";
 import { canTalk } from "./words.ts";
 
 /** Hold with the pointer, or with Space or Return. */
@@ -49,7 +50,7 @@ export function TalkButton({ label = "Hold to talk" }: { label?: string }) {
       onKeyUp={(e) => isKey(e) && up()}
       onBlur={up}
     >
-      {view.state === "listening" ? "Let go when done" : label}
+      <Icon name="mic" />{view.state === "listening" ? "Let go when done" : label}
     </button>
   );
 }

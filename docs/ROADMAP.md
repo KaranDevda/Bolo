@@ -30,6 +30,19 @@ Built, with every automated check passing. **The gate is open until a person has
 
 Left to do: ten real spoken commands, 100 presses of the stop hotkey, and a look at the real windows, including over a full-screen app.
 
+## The 2027 redesign
+
+Built ahead of the M1 gate at the founder's request. It changes no milestone order.
+
+| Part | State |
+|---|---|
+| Design system, companion at the menu bar, Home, Apps, History, Voice Studio, Personal, Settings | Built |
+| Dictation, typed requests, muted replies, apps the user turns off | Built, with engine and policy tests. Dictation quality is untested on real speech |
+| Typing dictated text into the app in front | Not built. Needs the Accessibility permission and the M4 process split |
+| Message, event, file, research and code cards | Components exist, simulated in the Playground only. They go live with their adapters in M5 |
+| Pause, context from the screen, rewriting, interrupting by voice | Not built. M3 and M4 |
+| Marketing site | None in this repository |
+
 ## M1 acceptance criteria
 
 1. Holding the hotkey in any app shows Listening and a waveform drawn from the real microphone.

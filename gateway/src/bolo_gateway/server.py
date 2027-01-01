@@ -15,7 +15,7 @@ from typing import Any
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
-from .providers import SAMPLE_RATE, Lang, ProviderError, SpeechToText, TextToSpeech
+from .providers import SAMPLE_RATE, Lang, ProviderError, Reading, SpeechToText, TextToSpeech
 
 log = logging.getLogger("bolo.gateway")
 
@@ -30,6 +30,8 @@ class Session:
         self.audio = bytearray()
         self.stt_turn: int | None = None
         self.lang: Lang = "en"
+        # The language being dictated, or None while listening for a command.
+        self.dictating: Lang | None = None
         self.listening: asyncio.Task[None] | None = None
         self.speaking: asyncio.Task[None] | None = None
 
@@ -68,12 +70,17 @@ class Session:
                 await self.cancel(self.listening)
                 self.audio.clear()
                 self.stt_turn = turn
+                self.dictating = None
+                if command.get("mode") == "dictation":
+                    self.dictating = "hi" if command.get("lang") == "hi" else "en"
                 self.listening = self.spawn(turn, self.partials(turn))
             case "stt.end" if turn == self.stt_turn:
                 # Let a partial already in the decoder finish; its result is dropped.
                 await self.cancel(self.listening)
                 self.stt_turn = None
-                self.listening = self.spawn(turn, self.final(turn, bytes(self.audio)))
+                self.listening = self.spawn(
+                    turn, self.final(turn, bytes(self.audio), self.dictating)
+                )
                 self.audio.clear()
             case "stt.cancel":
                 await self.cancel(self.listening)
@@ -121,14 +128,22 @@ class Session:
             if len(self.audio) - heard < MIN_NEW_AUDIO:
                 continue
             heard = len(self.audio)
-            text = await self.stt.partial(bytes(self.audio), self.lang)
+            audio = bytes(self.audio)
+            if self.dictating:
+                text = await self.stt.dictate(audio, self.dictating)
+            else:
+                text = await self.stt.partial(audio, self.lang)
             if text and text != last:
                 last = text
                 await self.ws.send_json({"type": "stt.partial", "turn": turn, "text": text})
 
-    async def final(self, turn: int, audio: bytes) -> None:
+    async def final(self, turn: int, audio: bytes, dictating: Lang | None) -> None:
         began = time.perf_counter()
-        readings = await self.stt.final(audio)
+        if dictating:
+            text = await self.stt.dictate(audio, dictating)
+            readings = [Reading(dictating, text)] if text else []
+        else:
+            readings = await self.stt.final(audio)
         await self.ws.send_json(
             {
                 "type": "stt.final",

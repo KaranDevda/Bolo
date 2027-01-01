@@ -1,0 +1,7 @@
+[
+  { "bundleId": "com.google.Chrome", "name": "Google Chrome", "later": "Search, read pages and fill in forms" },
+  { "bundleId": "com.microsoft.VSCode", "name": "Visual Studio Code", "later": "Open files, run tests and review changes" },
+  { "bundleId": "com.apple.Terminal", "name": "Terminal", "later": "Run safe commands and explain the output" },
+  { "bundleId": "com.apple.finder", "name": "Finder", "later": "Find, move and rename files" },
+  { "bundleId": "net.whatsapp.WhatsApp", "name": "WhatsApp", "later": "Write drafts for you to send" }
+]

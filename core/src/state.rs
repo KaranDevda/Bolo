@@ -36,7 +36,8 @@ impl SessionState {
             // Stop and failure are reachable from anywhere. Talking always starts a new turn.
             Idle | Problem | Listening => true,
             Transcribing => self == Listening,
-            Thinking => self == Transcribing,
+            // From Idle when the request was typed, so there was nothing to transcribe.
+            Thinking => matches!(self, Transcribing | Idle),
             Acting => matches!(self, Thinking | NeedsApproval | Paused),
             NeedsApproval => self == Thinking,
             Paused => self == Acting,

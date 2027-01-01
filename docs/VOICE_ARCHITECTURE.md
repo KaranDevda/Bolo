@@ -16,6 +16,7 @@ Loopback WebSocket at `/v1/session`. Text frames are JSON; binary frames are aud
 | Direction | Message | Meaning |
 |---|---|---|
 | Core to gateway | `stt.start`, binary PCM16 mono 16 kHz, `stt.end`, `stt.cancel` | One utterance |
+| Core to gateway | `stt.start {mode: "dictation", lang}` | The same, for text to keep. `lang` is `en` or `hi` |
 | Core to gateway | `tts.start {text, lang}`, `tts.cancel` | One spoken line |
 | Gateway to core | `ready {stt, tts}` | Real provider and model names, for display |
 | Gateway to core | `stt.partial`, `stt.final {alternatives, speech}` | Text; finals may carry several readings |
@@ -24,13 +25,19 @@ Loopback WebSocket at `/v1/session`. Text frames are JSON; binary frames are aud
 
 The gateway binds to 127.0.0.1 on a random port and requires a token generated at each launch.
 
-Adapter interface, the same for every provider: `start`, `stream`, `cancel`, `usage`, plus an error class of `auth`, `quota`, `timeout`, `network`, `unsupported` or `internal`.
+Adapter interface, the same for every provider: `start`, `stream`, `cancel`, `usage`, plus `dictate` for speech adapters and an error class of `auth`, `quota`, `timeout`, `network`, `unsupported` or `internal`.
 
 ## Language handling
 
 - A final is decoded as English and as Hindi. The grammar takes the reading that forms a command; an exact app match beats a fuzzy one.
 - A fuzzy app match is a question ("Did you mean Finder?"), never an action.
 - The reply follows the user's language. App names stay in Latin script on screen.
+
+## Dictation
+
+One language is decoded, chosen by the user, without the sample commands that steer command recognition. The core then removes "um" and "uh", fixes spacing and capitalises the first letter. It does not rewrite anything: that needs a language model. One dictation is at most 30 seconds.
+
+The result is shown with a Copy button. It is not typed into the app in front, because that needs the Accessibility permission, and [ADR-0002](adr/0002-processes.md) requires the executor to leave the app process first.
 
 ## Timings recorded for each turn
 

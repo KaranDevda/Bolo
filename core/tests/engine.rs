@@ -6,7 +6,7 @@ use bolo_core::engine::{Handle, Parts, start};
 use bolo_core::gateway::{SpeechCommand, SpeechEvent};
 use bolo_core::intent::Reading;
 use bolo_core::latency::Mark;
-use bolo_core::settings::{ReplyLanguage, Settings};
+use bolo_core::settings::{Mode, ReplyLanguage, Settings};
 use bolo_core::state::SessionState::{self, *};
 use bolo_core::stop::{OutputGate, StopController};
 use bolo_platform::{AppStatus, Platform, PlatformError};
@@ -509,4 +509,60 @@ async fn settings_apply_at_once_and_survive_a_restart() {
     r.utter("Open Finder", "").await;
     assert_eq!(r.reply().await, "Finder खुल गया।");
     assert_eq!(Settings::load(&r.dir.path().join("settings.json")), settings);
+}
+
+#[tokio::test]
+async fn dictated_words_are_written_down_and_never_acted_on() {
+    let mut r = rig().await;
+    r.handle.change_settings(Settings { mode: Mode::Dictation, ..Default::default() });
+    r.until(|e| matches!(e, CoreEvent::Settings { .. })).await;
+    r.utter("um, open Finder", "").await;
+    let event = r.until(|e| matches!(e, CoreEvent::Dictation { .. })).await;
+    assert!(matches!(event, CoreEvent::Dictation { text, .. } if text == "Open Finder"));
+    r.state(Idle).await;
+    assert!(r.opened().is_empty());
+    assert!(!r.seen.iter().any(|e| matches!(e, CoreEvent::Reply { .. })));
+    let turn = r.turn();
+    assert!(r.commands().contains(&SpeechCommand::Dictate { turn, hindi: false }));
+}
+
+#[tokio::test]
+async fn a_typed_request_takes_the_same_path_as_a_spoken_one() {
+    let mut r = rig().await;
+    r.handle.ask("  open Finder ");
+    assert_eq!(r.reply().await, "Finder is open.");
+    assert_eq!(r.opened(), ["Finder"]);
+    r.handle.ask("open passwords");
+    assert_eq!(r.reply().await, "Passwords is blocked, so I left it alone.");
+    r.handle.ask("फाइंडर मत खोलो");
+    assert_eq!(r.reply().await, "ठीक है, नहीं खोलूँगा।");
+    assert_eq!(r.opened(), ["Finder"]);
+}
+
+#[tokio::test]
+async fn an_app_the_user_blocked_stays_closed_until_they_allow_it() {
+    let mut r = rig().await;
+    let blocked = Settings { blocked_apps: vec!["com.apple.Notes".into()], ..Default::default() };
+    r.handle.change_settings(blocked);
+    r.handle.ask("open Notes");
+    assert_eq!(r.reply().await, "Notes is blocked, so I left it alone.");
+    r.handle.change_settings(Settings::default());
+    r.handle.ask("open Notes");
+    assert_eq!(r.reply().await, "Notes is open.");
+    r.handle.ask("open passwords");
+    assert_eq!(r.reply().await, "Passwords is blocked, so I left it alone.");
+}
+
+#[tokio::test]
+async fn muted_replies_are_written_but_not_spoken() {
+    let mut r = rig().await;
+    r.handle.change_settings(Settings { mute_replies: true, ..Default::default() });
+    r.handle.ask("open Finder");
+    assert_eq!(r.reply().await, "Finder is open.");
+    r.state(Idle).await;
+    assert!(!r.commands().iter().any(|c| matches!(c, SpeechCommand::Say { .. })));
+    // Trying the voice is a request to hear it.
+    r.handle.sample_voice();
+    r.state(Speaking).await;
+    assert!(r.commands().iter().any(|c| matches!(c, SpeechCommand::Say { .. })));
 }
