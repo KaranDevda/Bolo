@@ -1,0 +1,45 @@
+@import "@fontsource-variable/anek-latin/wght.css";
+@import "@fontsource-variable/anek-devanagari/wght.css";
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { font-size: 100%; }
+body {
+  background: var(--canvas); color: var(--ink);
+  font: 420 0.9375rem/1.533 var(--font);
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  cursor: default; user-select: none;
+}
+h1 { font-size: 2.5rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 650; }
+h3 { font-size: 0.9375rem; font-weight: 650; }
+p { text-wrap: pretty; }
+.label { font-size: 0.8125rem; line-height: 1.385; font-weight: 550; }
+.quiet { color: var(--ink-2); }
+.words { user-select: text; cursor: text; overflow-wrap: anywhere; }
+
+button, select, input { font: inherit; color: inherit; }
+button {
+  min-height: 32px; padding: 4px 14px; border: 1px solid var(--edge); border-radius: var(--radius);
+  background: var(--surface); font-weight: 550; font-size: 0.875rem;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:active:not(:disabled) { background: var(--line); }
+button:disabled { color: var(--ink-2); border-color: var(--line); }
+button.primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+button.primary:active:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--canvas); }
+button.stop { background: var(--coral-soft); border-color: var(--coral-ink); color: var(--coral-ink); }
+button.plain { border-color: transparent; background: transparent; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+select {
+  min-height: 36px; width: 100%; padding: 4px 10px; border: 1px solid var(--edge);
+  border-radius: var(--radius); background: var(--surface);
+}
+kbd {
+  display: inline-block; padding: 0 7px; border: 1px solid var(--edge); border-radius: 6px;
+  font: inherit; font-weight: 600;
+}
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.problem { padding-left: 12px; border-left: 3px solid var(--coral); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

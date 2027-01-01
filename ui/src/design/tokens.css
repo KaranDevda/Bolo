@@ -1,0 +1,55 @@
+/* Source of truth for the design system. docs/UI_UX_DESIGN_SYSTEM.md explains it, and
+   contrast.test.ts checks every text and background pair. */
+:root {
+  --canvas: #f7f8fa;
+  --surface: #ffffff;
+  --ink: #171a22;
+  --ink-2: #565c6b;
+  --line: #e6e8ee;
+  --edge: #858b9a;
+  --signal: #5a52e5;
+  --on-signal: #ffffff;
+  --mint: #cff5e8;
+  --mint-ink: #0b6b4e;
+  --coral: #ff806a;
+  --coral-soft: #ffe9e4;
+  --coral-ink: #b23a22;
+  --glass: rgb(255 255 255 / 0.94);
+  --float: 0 0 0 0.5px rgb(23 26 34 / 0.14), 0 2px 10px rgb(23 26 34 / 0.16);
+  color-scheme: light;
+
+  --font: "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+  --radius: 8px;
+  --radius-panel: 14px;
+  --fast: 120ms;
+  --state: 180ms;
+  --panel: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme="dark"] {
+  --canvas: #13151b;
+  --surface: #1b1e27;
+  --ink: #f1f2f6;
+  --ink-2: #a9aebc;
+  --line: #2b2f3b;
+  --edge: #747a8a;
+  --signal: #9a95ff;
+  --on-signal: #13151b;
+  --mint: #123b30;
+  --mint-ink: #7fe3c1;
+  --coral: #ff806a;
+  --coral-soft: #4a221b;
+  --coral-ink: #ff9c8a;
+  --glass: rgb(27 30 39 / 0.95);
+  --float: 0 0 0 0.5px rgb(255 255 255 / 0.2), 0 2px 12px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+:root[data-motion="reduced"] {
+  --fast: 0ms;
+  --state: 0ms;
+  --panel: 0ms;
+}
+@media (prefers-contrast: more) {
+  :root { --ink-2: #3a3f4c; --line: #858b9a; }
+  :root[data-theme="dark"] { --ink-2: #d5d8e1; --line: #747a8a; }
+}

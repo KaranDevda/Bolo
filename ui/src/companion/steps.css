@@ -1,0 +1,15 @@
+/* The task is a headline with each step hanging from it, like the mark. */
+.steps { list-style: none; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.steps li { position: relative; padding: 14px 10px 0 12px; border-top: 3px solid var(--line); }
+.steps li::before { content: ""; position: absolute; left: 0; top: -3px; width: 3px; height: 30px; background: var(--line); border-radius: 0 0 2px 2px; }
+.steps span { display: block; }
+.steps .label { color: var(--ink-2); }
+.steps li, .steps li::before { transition: border-color var(--state) var(--ease), background var(--state) var(--ease); }
+.steps [data-status="active"] { border-color: var(--signal); }
+.steps [data-status="active"]::before { background: var(--signal); }
+.steps [data-status="done"] { border-color: var(--mint-ink); }
+.steps [data-status="done"]::before { background: var(--mint-ink); }
+.steps [data-status="done"] .label { color: var(--mint-ink); }
+.steps [data-status="failed"] { border-color: var(--coral-ink); }
+.steps [data-status="failed"]::before { background: var(--coral-ink); }
+.steps [data-status="failed"] .label { color: var(--coral-ink); }

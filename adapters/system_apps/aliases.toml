@@ -1,0 +1,22 @@
+# Other names people say for an app, by bundle ID. An entry does nothing unless the app is installed.
+# Hindi spellings include the ones speech recognition commonly produces.
+
+[aliases]
+"com.apple.finder" = ["files", "file manager", "फाइंडर", "फ़ाइंडर", "फाइन्डर", "फाइंदर"]
+"com.apple.Safari" = ["सफारी", "सफ़ारी"]
+"com.google.Chrome" = ["chrome", "google", "क्रोम", "गूगल क्रोम"]
+"com.microsoft.VSCode" = ["vs code", "vscode", "code", "वीएस कोड", "वी एस कोड"]
+"com.apple.Terminal" = ["टर्मिनल"]
+"com.apple.Notes" = ["नोट्स", "नोट"]
+"com.apple.calculator" = ["calculator app", "कैलकुलेटर", "कैल्कुलेटर", "क्यलकुलेटर", "केलकुलेटर"]
+"com.apple.iCal" = ["कैलेंडर", "कैलेण्डर"]
+"com.apple.mail" = ["apple mail", "मेल"]
+"com.apple.MobileSMS" = ["मैसेजेस", "मैसेज"]
+"com.apple.systempreferences" = ["settings", "system preferences", "सेटिंग्स", "सेटिंग"]
+"com.apple.Music" = ["apple music", "म्यूजिक", "म्यूज़िक"]
+"com.apple.Photos" = ["फोटोज", "फ़ोटोज़"]
+"com.apple.Preview" = ["प्रीव्यू"]
+"com.apple.TextEdit" = ["text edit", "टेक्स्ट एडिट"]
+"net.whatsapp.WhatsApp" = ["whats app", "व्हाट्सएप", "व्हाट्सऐप", "वॉट्सऐप"]
+"com.tinyspeck.slackmacgap" = ["स्लैक"]
+"com.spotify.client" = ["स्पॉटिफाई"]

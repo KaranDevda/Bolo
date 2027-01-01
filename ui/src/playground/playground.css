@@ -1,0 +1,7 @@
+main > .states {
+  max-width: none; display: grid; grid-template-columns: repeat(auto-fill, 352px); align-items: end;
+  gap: 32px 28px; padding: 28px; border-radius: var(--radius-panel); border: 1px solid var(--line);
+}
+.states[data-backdrop="bright"] { background: #ffffff; color: #171a22; }
+.states[data-backdrop="dim"] { background: #16181d; color: #f1f2f6; }
+.states figcaption { margin-top: 8px; }

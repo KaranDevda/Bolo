@@ -1,0 +1,132 @@
+# What speakers read, and what the agent should make of it. 30 English, 30 Hindi, 40 Hinglish.
+# Do not change a line once anyone has recorded it: add a new ID instead, or results stop being
+# comparable.
+#
+# Expected: open:<app>, unknown_app (not installed), do_not, stop, yes or no.
+
+# A fixed list, so the result does not depend on what is installed on the Mac running it.
+[apps]
+"com.apple.finder" = "Finder"
+"com.apple.Safari" = "Safari"
+"com.google.Chrome" = "Google Chrome"
+"com.microsoft.VSCode" = "Visual Studio Code"
+"com.apple.Terminal" = "Terminal"
+"com.apple.Notes" = "Notes"
+"com.apple.calculator" = "Calculator"
+"com.apple.iCal" = "Calendar"
+"com.apple.mail" = "Mail"
+"com.apple.MobileSMS" = "Messages"
+"com.apple.systempreferences" = "System Settings"
+"com.apple.Music" = "Music"
+"com.apple.Photos" = "Photos"
+"com.apple.Preview" = "Preview"
+"com.apple.TextEdit" = "TextEdit"
+"net.whatsapp.WhatsApp" = "WhatsApp"
+"com.tinyspeck.slackmacgap" = "Slack"
+"com.spotify.client" = "Spotify"
+
+[english]
+e01 = ["Open Finder", "open:Finder"]
+e02 = ["Open Chrome", "open:Google Chrome"]
+e03 = ["Can you open Safari?", "open:Safari"]
+e04 = ["Launch VS Code", "open:Visual Studio Code"]
+e05 = ["Open the terminal", "open:Terminal"]
+e06 = ["Stop", "stop"]
+e07 = ["Please open Notes", "open:Notes"]
+e08 = ["Open the calculator", "open:Calculator"]
+e09 = ["Don't open Finder", "do_not"]
+e10 = ["Open my calendar", "open:Calendar"]
+e11 = ["Start Spotify", "open:Spotify"]
+e12 = ["Open WhatsApp", "open:WhatsApp"]
+e13 = ["Open Photoshop", "unknown_app"]
+e14 = ["Could you open Slack for me?", "open:Slack"]
+e15 = ["Open System Settings", "open:System Settings"]
+e16 = ["Yes", "yes"]
+e17 = ["Open Mail", "open:Mail"]
+e18 = ["Launch Messages", "open:Messages"]
+e19 = ["Open Photos", "open:Photos"]
+e20 = ["Stop it now", "stop"]
+e21 = ["Open Music", "open:Music"]
+e22 = ["Open Preview", "open:Preview"]
+e23 = ["Open Text Edit", "open:TextEdit"]
+e24 = ["Do not open Chrome", "do_not"]
+e25 = ["Open Visual Studio Code", "open:Visual Studio Code"]
+e26 = ["Hey, open Google Chrome", "open:Google Chrome"]
+e27 = ["Open Figma", "unknown_app"]
+e28 = ["Open settings", "open:System Settings"]
+e29 = ["No", "no"]
+e30 = ["Open the Finder app please", "open:Finder"]
+
+[hindi]
+h01 = ["फाइंडर खोलो", "open:Finder"]
+h02 = ["क्रोम खोलो", "open:Google Chrome"]
+h03 = ["सफारी खोल दो", "open:Safari"]
+h04 = ["वीएस कोड खोलो", "open:Visual Studio Code"]
+h05 = ["टर्मिनल खोलिए", "open:Terminal"]
+h06 = ["रुको", "stop"]
+h07 = ["ज़रा नोट्स खोल दो", "open:Notes"]
+h08 = ["कैलकुलेटर खोलो", "open:Calculator"]
+h09 = ["फाइंडर मत खोलो", "do_not"]
+h10 = ["मेरा कैलेंडर खोलो", "open:Calendar"]
+h11 = ["स्पॉटिफाई चलाओ", "open:Spotify"]
+h12 = ["व्हाट्सएप खोलो", "open:WhatsApp"]
+h13 = ["फोटोशॉप खोलो", "unknown_app"]
+h14 = ["स्लैक खोल दो ना", "open:Slack"]
+h15 = ["सेटिंग्स खोलो", "open:System Settings"]
+h16 = ["हाँ", "yes"]
+h17 = ["मेल खोलो", "open:Mail"]
+h18 = ["मैसेजेस खोलिए", "open:Messages"]
+h19 = ["फोटोज खोलो", "open:Photos"]
+h20 = ["रुक जाओ", "stop"]
+h21 = ["म्यूजिक चालू करो", "open:Music"]
+h22 = ["प्रीव्यू खोलो", "open:Preview"]
+h23 = ["टेक्स्ट एडिट खोलो", "open:TextEdit"]
+h24 = ["क्रोम मत खोलना", "do_not"]
+h25 = ["मुझे फाइंडर खोलना है", "open:Finder"]
+h26 = ["गूगल क्रोम खोल दीजिए", "open:Google Chrome"]
+h27 = ["फिग्मा खोलो", "unknown_app"]
+h28 = ["अब नोट्स खोलो", "open:Notes"]
+h29 = ["नहीं", "no"]
+h30 = ["क्या आप सफारी खोल सकते हैं", "open:Safari"]
+
+[hinglish]
+x01 = ["Finder kholo", "open:Finder"]
+x02 = ["Chrome khol do", "open:Google Chrome"]
+x03 = ["Safari open karo", "open:Safari"]
+x04 = ["VS Code kholo na", "open:Visual Studio Code"]
+x05 = ["Terminal open kar do", "open:Terminal"]
+x06 = ["Ruko", "stop"]
+x07 = ["Zara Notes khol do", "open:Notes"]
+x08 = ["Calculator kholo", "open:Calculator"]
+x09 = ["Finder mat kholo", "do_not"]
+x10 = ["Mera calendar open karo", "open:Calendar"]
+x11 = ["Spotify chalao", "open:Spotify"]
+x12 = ["WhatsApp khol do yaar", "open:WhatsApp"]
+x13 = ["Photoshop kholo", "unknown_app"]
+x14 = ["Slack open kar dena", "open:Slack"]
+x15 = ["Settings kholo", "open:System Settings"]
+x16 = ["Haan", "yes"]
+x17 = ["Mail kholo", "open:Mail"]
+x18 = ["Messages open karo", "open:Messages"]
+x19 = ["Photos khol do please", "open:Photos"]
+x20 = ["Ruk jao", "stop"]
+x21 = ["Music chalu karo", "open:Music"]
+x22 = ["Preview open karo", "open:Preview"]
+x23 = ["Text Edit kholo", "open:TextEdit"]
+x24 = ["Chrome open mat karo", "do_not"]
+x25 = ["Mujhe Finder kholna hai", "open:Finder"]
+x26 = ["Google Chrome launch karo", "open:Google Chrome"]
+x27 = ["Figma open karo", "unknown_app"]
+x28 = ["Ab Notes kholo", "open:Notes"]
+x29 = ["Nahi", "no"]
+x30 = ["Please Safari khol dijiye", "open:Safari"]
+x31 = ["Bhai Chrome kholo", "open:Google Chrome"]
+x32 = ["Code open karo", "open:Visual Studio Code"]
+x33 = ["Calculator ko open karo", "open:Calculator"]
+x34 = ["Bas", "stop"]
+x35 = ["Terminal start karo", "open:Terminal"]
+x36 = ["WhatsApp open karna", "open:WhatsApp"]
+x37 = ["Abhi Slack mat kholna", "do_not"]
+x38 = ["Can you Finder khol do", "open:Finder"]
+x39 = ["Spotify open karo na please", "open:Spotify"]
+x40 = ["Calendar kholiye", "open:Calendar"]

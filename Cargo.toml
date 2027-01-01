@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["core", "platform", "policy", "ui/src-tauri"]
+default-members = ["core", "platform", "policy"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+bolo-core = { path = "core" }
+bolo-platform = { path = "platform" }
+bolo-policy = { path = "policy" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11.3"
+thiserror = "2.0.30"
+ts-rs = "12.0.1"
+uuid = { version = "1.30", features = ["v4"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# Line tables only: full debug info costs several GB on a nearly full disk.
+[profile.dev]
+debug = "line-tables-only"
